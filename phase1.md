@@ -1,85 +1,129 @@
-# Phase 1 walkthrough · Building and analyzing a Kannada text corpus
+# NLP Experiential Learning Project · Phase 1 Kannada Corpus Analysis
 
-We started with 1,600 Kannada Wikipedia articles and produced 17,927 cleaned paragraphs and 66,008 sentences. We then used the same text to answer three questions. Which written words occur most often? How many different words account for a given share of the text? How long are the words and sentences? The [results report](analysis/report.md) includes the graphs. The notes below follow the work from source selection to verification.
+We collected **1,600 Kannada Wikipedia articles** and analyzed a cleaned corpus of **772,045 Kannada word tokens**, **164,668 distinct written forms**, and **66,008 automatically segmented sentences**. The most frequent 3,249 forms account for at least half of the cleaned corpus. The results apply to standard written Kannada encyclopedia prose in this sample. [Phase 1 results report](analysis/report.md)
 
-## 1. Choose the language and source
+## Assignment checklist
 
-Our first choice was Havyaka Kannada. When we tried to retrieve article text from Havyaka Vishwa and Oppanna, both sites returned HTTP 406. We used the agreed fallback, standard Kannada, and chose a dated Kannada Wikipedia snapshot so that we could identify exactly which collection we analyzed. The results describe written encyclopedia prose. A study of spoken or Havyaka Kannada would need samples from those varieties.
+| Requirement | What to show |
+|---|---|
+| 1. Select an Indian language | Standard written Kannada. See §§1–2 for the source and the original Havyaka preference. |
+| 2. Form a team of four | The team is already formed. Use the team’s own roster if the instructor requests names or USNs. |
+| 3. Collect and prepare a large text corpus | 1,600 source articles and 17,927 retained paragraphs. See §§2 and 4 for sampling, encoding, and file checks. |
+| 4. Count tokens, types, and frequencies | Baseline and cleaned counts, with frequency rankings in descending order. See §§3 and 5. |
+| 5. Calculate vocabulary coverage | Minimum types for 10%, 25%, 50%, 90%, and 95% at both stages. See §6. |
+| 6. Record observations and draw inferences | §9 connects the measurements to what they indicate about the sample. |
+| 7. Clean the text and repeat the analyses | §§4–6 document the cleaning decisions and the two sets of results. |
+| 8. Segment paragraphs into sentences | One sentence per line, with examples of how decimals, initials, and abbreviations were handled. See §7. |
+| 9. Analyze and plot sentence and word lengths | §8 gives the units, summary statistics, graphs, and source tables. |
+| 10. Prepare a detailed report | This walkthrough documents the methods and results. The companion report presents the findings and attribution. |
 
-## 2. Download a reproducible sample
+## 1. Language choice
 
-We used Python 3.12 and the `requests` library to query the Hugging Face dataset server for the `20231101.kn` configuration of `wikimedia/wikipedia`. The snapshot contained 31,437 articles. We took rows 0–99, then 2,000–2,099, continuing at the same interval through 30,000–30,099. These 16 batches gave us 1,600 articles spread across the snapshot. This sampling rule is repeatable, although neighboring rows can cover related topics.
+Havyaka Kannada was the first choice. Requests for article text from Havyaka Vishwa and Oppanna returned HTTP 406 during collection, so we used the agreed fallback, standard written Kannada. The corpus contains Kannada Wikipedia articles. Its script filter identifies Kannada letters and marks, and the data carries no Havyaka dialect labels. The download failure establishes what we could retrieve from those sources during collection. The Havyaka Vishwa archive listed 18 installments in its story series when we checked, but the amount of usable text remained unknown. [Havyaka Vishwa archive](https://havyakavishwa.com/category/ankana/)
 
-The script checked that each response contained 100 records, that the server reported no truncated fields, and that all article IDs were unique. It saved one JSON object per line, including the article ID, title, URL, and text. Keeping these records lets us rerun the analysis offline or trace a surprising result back to its source. [Collection script](analysis/collect.py) · [Original article records](analysis/articles.jsonl)
+## 2. Exact source and sampling
 
-## 3. Count the text before cleaning
+The articles were originally published on Kannada Wikipedia. Hugging Face hosts Wikimedia’s processed Wikipedia dataset. Under **Subset**, choose `20231101.kn` for the **November 1, 2023 Kannada snapshot**. The collection script queried the dataset server’s `rows` endpoint against the `train` split. The first request returned 100 article records as JSON, with an ID, URL, title, and body text for each article. The URLs in the saved records lead back to the original articles. [Kannada Wikipedia website](https://kn.wikipedia.org/) · [Wikimedia dataset page](https://huggingface.co/datasets/wikimedia/wikipedia) · [Exact API request for the first 100 articles](https://datasets-server.huggingface.co/rows?dataset=wikimedia%2Fwikipedia&config=20231101.kn&split=train&offset=0&length=100)
 
-A **token** is one occurrence of a word under a chosen counting rule. A **type** is a distinct form under that rule. For example, in `ಈ ಮನೆ ಈ ಊರು`, there are four tokens and three types because `ಈ` occurs twice.
+The snapshot contained **31,437 articles**. We used Python 3.12 and `requests` to download 16 batches of 100, at offsets 0, 2,000, 4,000, and so on through 30,000. That gives rows 0–99, 2,000–2,099, and the corresponding ranges through 30,000–30,099. This systematic sample makes the selection reproducible. The original row order can group related topics, so a spread of offsets alone does not establish representativeness. The script checked batch sizes, the server’s truncation flags, and uniqueness of all 1,600 article IDs. It saved the source records as UTF-8 JSON Lines, one object per line. [Collection script](analysis/collect.py) · [Saved source articles](analysis/articles.jsonl)
 
-For the baseline we applied Python’s `str.split()` to each original article body and counted the resulting whitespace-separated fields with `collections.Counter`. We obtained **947,596 tokens and 247,870 types**. This simple rule revealed a problem we could measure. A standalone hyphen appeared 2,634 times, and a word followed by a comma could be counted separately from the same word without the comma. The baseline gave us something concrete to compare against after cleaning. [Initial frequency table](analysis/initial_frequency.csv)
+The article index gives the source URL and the location of each article’s sentences. For example, article ID `802`, **ಶಿವಮೊಗ್ಗ**, contributed 31 sentences starting at line 1 of the exported sentence file. A zero count and blank starting line mean the article contributed no sentences under the prose-selection rules. Of the 1,600 articles, 1,532 contributed to the final corpus. The cleaned paragraph file is 17.31 MiB. The assignment leaves the minimum corpus size open, so the report gives the article, paragraph, sentence, and token totals. [Article index](analysis/sources.csv) · [Example source article](https://kn.wikipedia.org/wiki/%E0%B2%B6%E0%B2%BF%E0%B2%B5%E0%B2%AE%E0%B3%8A%E0%B2%97%E0%B3%8D%E0%B2%97)
 
-## 4. Clean the paragraphs and export plain text
+## 3. Baseline type–token experiment
 
-The snapshot already supplied article bodies as text, so we could process them directly. The analysis script applied these rules in order to each source line:
+A **token** is one occurrence under the chosen tokenization rule. A **type** is one distinct form. In `ಈ ಮನೆ ಈ ಊರು`, there are four tokens and three types because `ಈ` occurs twice. For the baseline, Python’s `str.split()` divided each downloaded article body at whitespace. `collections.Counter` counted each field, and the sum of the counts gave **947,596 tokens**. There were **247,870 unique fields**. The standalone hyphen appeared 2,634 times. A trailing comma also created a separate type whenever both the punctuated and unpunctuated versions occurred. The baseline measures these effects before applying the Kannada word rule. [Initial frequency table](analysis/initial_frequency.csv)
 
-1. Normalize Unicode to NFC with Python’s `unicodedata.normalize`, remove zero-width joiners and non-joiners, and collapse repeated whitespace. This makes equivalent Unicode representations and spacing more consistent for comparison.
-2. Use the `regex` package to strip URLs, short tag-like fragments, and bracketed numeric citations. Stop reading an article at a recognized reference or external-links heading, such as `ಉಲ್ಲೇಖಗಳು`.
-3. Keep a line as prose if it contains at least three Kannada word forms and ends in recognized sentence punctuation, optionally followed by a closing quote or bracket. This removes many headings and category labels. It also excludes some valid short or unpunctuated prose.
-4. Compare each qualifying paragraph with a set of previously retained paragraphs. This removed **1,417 exact repeats** after normalization. Of the 1,600 articles, **1,532** contributed at least one retained sentence.
+## 4. Cleaning, text format, and verification
 
-We wrote the retained paragraphs as UTF-8 with LF line endings. Python set both explicitly, so no separate encoding or line-ending conversion was needed. Libmagic identified the exports as UTF-8 Unicode text, and byte checks confirmed LF-only output. [Cleaned paragraph corpus](analysis/corpus.txt)
+The dataset supplied article bodies as text inside JSON, so Python could extract the `text` field directly. We applied these rules to the resulting source lines.
 
-## 5. Count Kannada word forms and rank them
+1. Use `unicodedata.normalize("NFC", ...)` to put canonically equivalent Unicode sequences in a consistent form. Remove zero-width joiners and non-joiners for counting consistency.
+2. Use `regex` to remove URL patterns, short tag-like fragments, and bracketed numeric citations. Collapse repeated whitespace. Stop processing an article when a line matches a known reference or external-links heading such as `ಉಲ್ಲೇಖಗಳು`.
+3. Retain a source line if it contains at least three Kannada word matches and ends in recognized sentence punctuation, with an optional closing quote or bracket. This filters many headings, category labels, and list fragments. A short or unpunctuated prose line can be lost, and a punctuated list entry can pass.
+4. Deduplicate by exact equality after normalization and cleanup. This removed **1,417 repeated paragraphs**. The first occurrence was retained, and **17,927 paragraphs** remained. Near-duplicate wording can still occur.
 
-For the clean count, the tokenizer starts a word at a Kannada-script letter and includes the Kannada letters and combining marks that follow it. A comma ends a match, so `ಮತ್ತು` and `ಮತ್ತು,` contribute to the same form. Numbers, Latin letters, and punctuation can remain visible in the prose but do not count as Kannada words. A Kannada suffix attached to a number can still produce a word match.
+Python wrote both text exports directly as **UTF-8 with LF line endings**. That satisfied the conversion purpose of `iconv` and `dos2unix` at write time. Strict UTF-8 decoding succeeded, and the byte check found zero carriage returns or NUL bytes. Libmagic reported `UTF-8 Unicode text, with very long lines` for both files. The Unix `file` executable was unavailable in the original environment, so that classification came from the libmagic Python binding. On a Unix/Linux machine with the utility installed, the equivalent assignment check is `file analysis/corpus.txt analysis/sentences.txt`. [Clean paragraph text](analysis/corpus.txt) · [Segmented text](analysis/sentences.txt) · [Analysis script](analysis/analyze.py)
 
-We counted written forms as observed, including inflections, loanwords written in Kannada, and possible spelling errors. We sorted by descending count and used Unicode spelling to order ties. The result was **772,045 tokens and 164,668 types**. The reduction reflects both the prose filter and the new token rule. The most frequent form was `ಮತ್ತು` (“and”), with 17,952 occurrences. [Clean frequency table](analysis/clean_frequency.csv)
+## 5. Repeat the count with a Kannada tokenizer
 
-## 6. Calculate vocabulary coverage and interpret it
+The clean tokenizer matches a Kannada-script letter followed by consecutive Kannada letters or Kannada combining marks. Including the marks keeps dependent vowel signs with their words. For instance, `ಮತ್ತು,` contributes the type `ಮತ್ತು`. A space, digit, punctuation mark, or Latin letter ends a match. These characters may remain in the text export when useful for reading and segmentation, but the counts contain only matching Kannada-script forms. A suffix attached to a number can count separately, such as `ರಲ್ಲಿ` in `೨೦೨೩ರಲ್ಲಿ`.
 
-Coverage asks how many of the most frequent types we need to account for a chosen percentage of all token occurrences. We used `itertools.accumulate` to build running totals down each frequency table and `bisect_left` to find the first rank that reached each target.
+We kept observed inflections, Kannada-script loanwords, and possible spelling variants as separate written forms. We applied Unicode normalization and counted spelling as observed because systematic spelling correction would require evidence for the intended form. Script matching alone cannot distinguish loanwords from native vocabulary or automatically identify dialect. We sorted both tables by decreasing frequency and broke ties by Unicode spelling order. [Clean frequency table](analysis/clean_frequency.csv)
 
-| Target share of tokens | Types needed before cleaning | Types needed after cleaning |
+| Measure | Initial whitespace count | Clean Kannada count |
 |---|---:|---:|
-| 10% | 34 | 22 |
-| 25% | 469 | 308 |
-| 50% | 5,136 | 3,249 |
-| 90% | 153,111 | 87,464 |
-| 95% | 200,491 | 126,066 |
+| Token occurrences | 947,596 | 772,045 |
+| Distinct written forms | 247,870 | 164,668 |
+| Types per 100 tokens | 26.16 | 21.33 |
 
-For example, half of 772,045 is 386,022.5, so the 50% target requires at least 386,023 occurrences. The first 3,248 types cover 386,020. The next type contributes 30, bringing the total to 386,050. That is why the answer is exactly **3,249 types**.
+| Clean rank | Written form | Frequency |
+|---:|---|---:|
+| 1 | ಮತ್ತು | 17,952 |
+| 2 | ಈ | 8,117 |
+| 3 | ಒಂದು | 5,160 |
+| 4 | ರಲ್ಲಿ | 4,551 |
+| 5 | ಎಂದು | 4,119 |
 
-The table also shows why rare forms matter. Moving from 90% to 95% takes another 38,602 types. Of all the forms we observed, 108,021 occur only once. A small vocabulary covers much of the running text, but it misses many individual spellings. [Coverage calculations](analysis/coverage.csv)
+## 6. Vocabulary coverage
 
-## 7. Split paragraphs into sentences
+Sort the types by frequency and sum the frequencies from the top of the table. Coverage at a given rank equals the cumulative count divided by the total tokens in that stage. We used `itertools.accumulate` to build the cumulative totals and `bisect_left` to find the first rank that reaches the required whole-token count. Each stage uses its own total as the denominator.
 
-Within each retained paragraph, the script looks for full stops, question marks, exclamation marks, danda marks (`।` and `॥`), and a space-delimited vertical bar. A full stop requires another check before splitting. The coordinate `೧೩.೫೬` in sentence 1 contains a decimal point. The distance abbreviation `ಕಿ.ಮೀ.` in sentence 2 and the initials in `ಟಿ.ಪಿ.ಕೈಲಾಸ್` in sentence 301 also contain internal periods. These examples stayed together in the output.
-
-We saved one sentence per line and recorded each article’s first sentence line and sentence count. The script checked that splitting every paragraph preserved its Kannada words in their original order. That check catches lost words. Accuracy of the individual boundaries was assessed by spot checks, so unfamiliar abbreviations or quotations may still cause errors. [Segmented sentences](analysis/sentences.txt) · [Article-to-sentence index](analysis/sources.csv)
-
-## 8. Measure sentence and word lengths
-
-For each sentence we counted its Kannada word tokens. For each word we counted **extended grapheme clusters** using the Unicode-aware pattern `\X`. This lets a letter and an attached vowel sign count together. For example, `ಮೀ` counts as one cluster. We weighted word lengths by frequency, so a form appearing 100 times contributes 100 observations.
-
-| Measurement | Mean | Median | Most common | Maximum |
+| Target share of tokens | Initial minimum types | Initial covered tokens | Clean minimum types | Clean covered tokens |
 |---|---:|---:|---:|---:|
-| Kannada words per sentence | 11.70 | 10 | 8 | 119 |
-| Grapheme clusters per word occurrence | 4.45 | 4 | 3 | 21 |
+| 10% | 34 | 95,164 | 22 | 78,427 |
+| 25% | 469 | 236,989 | 308 | 193,032 |
+| 50% | 5,136 | 473,807 | 3,249 | 386,050 |
+| 90% | 153,111 | 852,837 | 87,464 | 694,841 |
+| 95% | 200,491 | 900,217 | 126,066 | 733,443 |
 
-We plotted the counts with Matplotlib. The horizontal axis gives the length and the vertical axis gives its frequency on a logarithmic scale, so rare lengths remain visible. Eight-word sentences occurred 5,187 times. The mean sentence length is higher than the median because longer sentences pull it upward. [Sentence-length graph](analysis/sentence_lengths.png) · [Word-length graph](analysis/word_lengths.png)
+For the clean 50% target, half of 772,045 is 386,022.5, so the cumulative total must reach at least 386,023. The first 3,248 types cover 386,020. Rank 3,249 adds 30 occurrences, reaching 386,050. The two cumulative counts confirm the minimum for this sample. We checked the same cutoff condition for all ten stage-and-target combinations. These figures measure coverage on the corpus used to build the rankings. Coverage of a new article or genre would need a separate measurement. [Coverage table](analysis/coverage.csv)
 
-## 9. Verify the results and reproduce the analysis
+## 7. Sentence segmentation
 
-The sentence counts in the article index add up to **66,008**. Adding the word counts of those sentences gives **772,045**, which also equals the total of the clean frequency table and the number of observations in the word-length distribution. For each coverage target, we checked both sides of the cutoff: the reported rank reached the target and the preceding rank fell short. The report records the findings, limitations, and source attribution. [Analysis script](analysis/analyze.py) · [Final report](analysis/report.md)
+The script scans each retained paragraph for runs of `.`, `!`, `?`, `।`, or `॥`, or for a vertical bar preceded by whitespace and followed by whitespace or the end of the line. It keeps attached closing quotes and brackets with the preceding text. A lone period is treated as internal when it lies between digits, follows a known abbreviation or single-grapheme initial with text still to come, or follows a leading number that looks like a list marker. Only segments containing Kannada word matches are emitted. A final fragment with a Kannada word match is also emitted.
 
-To reproduce the counts, CSV tables, and graphs from the saved articles, run these commands from the repository root with Python 3.12:
+Spot checks showed that sentence 1 preserved the decimal `೧೩.೫೬`, sentence 2 preserved `ಕಿ.ಮೀ.`, and sentence 301 preserved `ಟಿ.ಪಿ.ಕೈಲಾಸ್`. Across all paragraphs, the Kannada word sequence before segmentation matched the sequence across the resulting sentences. This validates token preservation. Boundary accuracy remains unmeasured against a fully hand-labeled sample, and ambiguous quotation punctuation or unfamiliar abbreviations can still cause errors. [One sentence per line](analysis/sentences.txt) · [Article-to-sentence index](analysis/sources.csv)
+
+## 8. Sentence and word lengths
+
+Sentence length is the number of Kannada word tokens in a segmented line. Word length is the number of **extended grapheme clusters**, counted with the Unicode-aware `regex` pattern `\X`. For example, `ಮೀ` has two Unicode code points and one extended grapheme cluster. Word-length counts are weighted by token frequency. A form that occurs 100 times contributes 100 observations of its length.
+
+| Measurement | Observations | Minimum | Mean | Median | Mode | Maximum |
+|---|---:|---:|---:|---:|---:|---:|
+| Kannada tokens per sentence | 66,008 | 1 | 11.70 | 10 | 8 | 119 |
+| Grapheme clusters per word occurrence | 772,045 | 1 | 4.45 | 4 | 3 | 21 |
+
+Matplotlib plotted each length against its frequency. The horizontal axis gives length in the relevant unit, and the logarithmic vertical axis shows common and rare lengths together. Eight-token sentences occurred 5,187 times. Three-cluster words accounted for 187,570 occurrences. [Sentence length counts](analysis/sentence_lengths.csv) · [Word length counts](analysis/word_lengths.csv)
+
+![Sentence length distribution](analysis/sentence_lengths.png)
+
+![Word length distribution](analysis/word_lengths.png)
+
+## 9. Observations, inferences, and limits
+
+| Observation | What it tells us |
+|---|---|
+| The cleaned count has 175,551 fewer tokens and 83,202 fewer types. | Prose selection, exact deduplication, and the tokenizer all changed the counts. The comparison measures their combined effect. |
+| Half the clean tokens come from 3,249 types, about 1.97% of the observed vocabulary. | A small set of high-frequency written forms accounts for a large share of running text in this sample. |
+| There are 108,021 single-occurrence types. Going from 90% to 95% coverage adds 38,602 types. | The vocabulary contains many rare written forms. A small fixed vocabulary would leave many of them outside its list. |
+| The mean sentence length is 11.70 words and the median is 10, with observed lengths up to 119. | Longer segmented lines lift the average above the median. Boundary errors can also contribute to the longer tail. |
+
+The findings depend on the Wikipedia sample, the line-level prose filter, and the definition of a word as a Kannada-script match. The counts describe observed written forms, including inflections and possible spelling variants. They are corpus statistics under those rules, and dialect frequencies or cross-genre conclusions would require other samples.
+
+## 10. Reproduce the results and hand off to Phase 2
+
+With Python 3.12, run the following commands from the project root. Once the packages are installed, the analysis uses the saved records and runs offline. It rewrites the derived text, tables, and graphs under `analysis/`.
 
 ```powershell
 python -m pip install regex==2024.9.11 matplotlib==3.10.8
 python analysis/analyze.py
 ```
 
-The second command runs offline and rewrites the derived outputs in `analysis/`. To repeat the download itself, install `requests` and run `python analysis/collect.py` before the analysis.
+To collect the same row ranges again, install `requests` and run `python analysis/collect.py`. The original sample used for these results is already in `analysis/articles.jsonl`. The saved outputs agree on **66,008 sentence lines** and **772,045 Kannada tokens**. Specifically, multiplying each sentence length by its frequency and adding the products gives 772,045, as do the sum of clean word frequencies and the count of word-length observations.
+
+For Phase 2, `sentences.txt` provides segmented text and `sources.csv` provides article boundaries for document-level splits. `clean_frequency.csv` and `coverage.csv` can inform a vocabulary cutoff for embeddings or language models. Named entity recognition would require labels as a separate input. The text exports retain contextual punctuation and numbers that the Kannada word-frequency calculation excluded.
+
+The article text is credited to Kannada Wikipedia contributors. The source index supplies article URLs and the derived text follows the dataset’s Creative Commons Attribution-ShareAlike 3.0 terms. [Dataset and attribution information](https://huggingface.co/datasets/wikimedia/wikipedia) · [Article source index](analysis/sources.csv) · [Detailed results report](analysis/report.md)
 
 ## Original assignment
 
@@ -138,12 +182,3 @@ good job here is very important. The larger and cleaner the corpus
 you build now, the better will be your results in the next phase.
 
 Good Luck!
-## Project language choice
-
-Kannada is the selected language. Begin with Havyaka Kannada. The [Havyaka Vishwa column archive](https://havyakavishwa.com/category/ankana/) lists 18 installments in its Havyaka story series. Sample prose from this series and other authors, check that the article bodies are written in Havyaka, and count the usable words after cleaning. Preserve dialect spellings during cleanup.
-
-If the available Havyaka material proves too small for the project, use standard Kannada throughout the corpus. [Kannada Wikipedia](https://kn.wikipedia.org/) is a fallback source.
-
-## Completed analysis
-
-The [Phase 1 report](analysis/report.md) documents the standard Kannada fallback, corpus, results, graphs, and verification.

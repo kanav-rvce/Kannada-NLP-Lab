@@ -1,0 +1,78 @@
+{
+  "architecture": "LSTM",
+  "parameters": 561728,
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "cross_entropy": 4.687574182813662,
+        "perplexity": 108.58944191234326,
+        "top1_accuracy": 0.4328562218723267,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.135606044104823,
+        "perplexity": 62.52747399694921,
+        "top1_accuracy": 0.4833069636097815,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "cross_entropy": 4.394068110224011,
+        "perplexity": 80.96914127932284,
+        "top1_accuracy": 0.4433494712307368,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.0868477517185084,
+        "perplexity": 59.551873229331136,
+        "top1_accuracy": 0.48344715707676594,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "cross_entropy": 4.333119593485967,
+        "perplexity": 76.181571795152,
+        "top1_accuracy": 0.44821718593089427,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.044042675972787,
+        "perplexity": 57.05653828550679,
+        "top1_accuracy": 0.4843083455168132,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "cross_entropy": 4.268664252083494,
+        "perplexity": 71.4261645203116,
+        "top1_accuracy": 0.44882623141868855,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 3.9936068899147177,
+        "perplexity": 54.25021143946961,
+        "top1_accuracy": 0.48532975506198556,
+        "targets": 99862
+      }
+    }
+  ],
+  "test": {
+    "cross_entropy": 4.154173979734797,
+    "perplexity": 63.69932587644758,
+    "top1_accuracy": 0.46687614843486674,
+    "targets": 91973,
+    "known_word_targets": 43839,
+    "known_word_top1": 0.0046990122949884805,
+    "lexical_top1": 0.06343666598234449
+  },
+  "seconds": 210.0,
+  "test_unknown_targets": 41122
+}

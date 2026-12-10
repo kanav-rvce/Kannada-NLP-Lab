@@ -1,0 +1,78 @@
+{
+  "architecture": "GRU",
+  "parameters": 553408,
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "cross_entropy": 4.659573485887083,
+        "perplexity": 105.59103648377695,
+        "top1_accuracy": 0.434278877744579,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.128233555679659,
+        "perplexity": 62.06818604652816,
+        "top1_accuracy": 0.4806533015561475,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "cross_entropy": 4.3769615912080075,
+        "perplexity": 79.59582097897425,
+        "top1_accuracy": 0.440127574108283,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.052325370754328,
+        "perplexity": 57.53108271783441,
+        "top1_accuracy": 0.48420820732611003,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "cross_entropy": 4.290424265560928,
+        "perplexity": 72.99743222727689,
+        "top1_accuracy": 0.4445102220458969,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 3.9915249165856252,
+        "perplexity": 54.13738144143452,
+        "top1_accuracy": 0.48432837315495386,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "cross_entropy": 4.222784091171114,
+        "perplexity": 68.2231596265687,
+        "top1_accuracy": 0.445768606107192,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 3.95255668999252,
+        "perplexity": 52.06831935424168,
+        "top1_accuracy": 0.4848891470228916,
+        "targets": 99862
+      }
+    }
+  ],
+  "test": {
+    "cross_entropy": 4.1103525235285785,
+    "perplexity": 60.96820650901096,
+    "top1_accuracy": 0.4672566948995901,
+    "targets": 91973,
+    "known_word_targets": 43839,
+    "known_word_top1": 0.005953602956271813,
+    "lexical_top1": 0.06920778302424782
+  },
+  "seconds": 210.3,
+  "test_unknown_targets": 41122
+}

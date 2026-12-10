@@ -1,0 +1,78 @@
+{
+  "architecture": "Transformer",
+  "parameters": 603584,
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "cross_entropy": 4.61751037901991,
+        "perplexity": 101.24166473773086,
+        "top1_accuracy": 0.42981099443335524,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.2201892670771235,
+        "perplexity": 68.04636200676318,
+        "top1_accuracy": 0.4654423103883359,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "cross_entropy": 4.499776538236569,
+        "perplexity": 89.9970181609649,
+        "top1_accuracy": 0.4293212784686148,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.167713910590158,
+        "perplexity": 64.56767577699826,
+        "top1_accuracy": 0.4654423103883359,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "cross_entropy": 4.444417184479414,
+        "perplexity": 85.15023649344491,
+        "top1_accuracy": 0.4254732887836447,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.143807056855927,
+        "perplexity": 63.04237106133843,
+        "top1_accuracy": 0.4654423103883359,
+        "targets": 99862
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "cross_entropy": 4.400799885813587,
+        "perplexity": 81.51604612310449,
+        "top1_accuracy": 0.42416996243444627,
+        "targets": 645272
+      },
+      "validation": {
+        "cross_entropy": 4.108795683344453,
+        "perplexity": 60.87336260272242,
+        "top1_accuracy": 0.4654423103883359,
+        "targets": 99862
+      }
+    }
+  ],
+  "test": {
+    "cross_entropy": 4.273691449286611,
+    "perplexity": 71.78614201561264,
+    "top1_accuracy": 0.4471094777815228,
+    "targets": 91973,
+    "known_word_targets": 43839,
+    "known_word_top1": 0.0,
+    "lexical_top1": 0.05620566162549328
+  },
+  "seconds": 213.6,
+  "test_unknown_targets": 41122
+}

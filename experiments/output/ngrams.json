@@ -1,0 +1,79 @@
+{
+  "vocabulary": 4096,
+  "models": {
+    "1": {
+      "validation": {
+        "cross_entropy": 4.2303429759542555,
+        "perplexity": 68.74080457427728,
+        "top1_accuracy": 0.4654423103883359,
+        "targets": 99862,
+        "unknown_targets": 46480,
+        "known_word_targets": 45743,
+        "known_word_top1": 0.0,
+        "lexical_top1": 0.04859759963273069
+      },
+      "test": {
+        "cross_entropy": 4.39918211267762,
+        "perplexity": 81.3842782675232,
+        "top1_accuracy": 0.4471094777815228,
+        "targets": 91973,
+        "unknown_targets": 41122,
+        "known_word_targets": 43839,
+        "known_word_top1": 0.0,
+        "lexical_top1": 0.044617806063094505
+      },
+      "smoothing_strengths": []
+    },
+    "2": {
+      "validation": {
+        "cross_entropy": 3.9619111362555994,
+        "perplexity": 52.55767490631412,
+        "top1_accuracy": 0.4759868618693797,
+        "targets": 99862,
+        "unknown_targets": 46480,
+        "known_word_targets": 45743,
+        "known_word_top1": 0.0017270402028725707,
+        "lexical_top1": 0.08217650788098725
+      },
+      "test": {
+        "cross_entropy": 4.113525574043262,
+        "perplexity": 61.16196895449669,
+        "top1_accuracy": 0.45925434638426493,
+        "targets": 91973,
+        "unknown_targets": 41122,
+        "known_word_targets": 43839,
+        "known_word_top1": 0.003946257898218481,
+        "lexical_top1": 0.08314514473414084
+      },
+      "smoothing_strengths": [
+        150.0
+      ]
+    },
+    "3": {
+      "validation": {
+        "cross_entropy": 3.9624044970173817,
+        "perplexity": 52.5836111982917,
+        "top1_accuracy": 0.47699825759548176,
+        "targets": 99862,
+        "unknown_targets": 46480,
+        "known_word_targets": 45743,
+        "known_word_top1": 0.0017270402028725707,
+        "lexical_top1": 0.08344446144765319
+      },
+      "test": {
+        "cross_entropy": 4.113856239284212,
+        "perplexity": 61.182196435776206,
+        "top1_accuracy": 0.46017853065573594,
+        "targets": 91973,
+        "unknown_targets": 41122,
+        "known_word_targets": 43839,
+        "known_word_top1": 0.003946257898218481,
+        "lexical_top1": 0.08430849243823993
+      },
+      "smoothing_strengths": [
+        150.0,
+        1500.0
+      ]
+    }
+  }
+}
