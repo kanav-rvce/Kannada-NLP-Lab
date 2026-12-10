@@ -24,6 +24,8 @@ To run one stage, use `python -m experiments.embeddings`, `python -m experiments
 
 ## Try the trained models
 
+On Windows, open [start.bat](../start.bat) to launch the browser demo. Choose a tool and click an example or enter your own Kannada text. The UI runs on this computer and uses the saved checkpoints. Run [stop.bat](../stop.bat) to stop the session. For the original terminal prompt, run `.\start.bat --terminal` and type `exit` when you finish.
+
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
 python -m experiments.demo neighbors 'ಕ್ರಿಕೆಟ್' --model skipgram

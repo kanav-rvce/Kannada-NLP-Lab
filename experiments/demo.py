@@ -17,11 +17,12 @@ from .ngrams import NGram
 PROMPTS = ("ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ", "ಭಾರತದ ಇತಿಹಾಸದಲ್ಲಿ", "ಕನ್ನಡ ಸಾಹಿತ್ಯದಲ್ಲಿ")
 
 
-def ngram_predictions(prefix, order, limit=5):
-    data = joblib.load(MODELS / "ngrams.joblib")
-    vocab = data["vocab"]
+def ngram_predictions(prefix, order, limit=5, bundle=None):
+    if bundle is None:
+        bundle = joblib.load(MODELS / "ngrams.joblib")
+    vocab = bundle["vocab"]
     ids = {word: index for index, word in enumerate(vocab)}
-    model = NGram(data["counts"], order, data["strengths"][order])
+    model = NGram(bundle["counts"], order, bundle["strengths"][order])
     first, second = ([model.bos, model.bos] + [ids.get(word, UNK) for word in prefix])[-2:]
     probabilities = [(vocab[i], model.probability(first, second, i)) for i in range(2, len(vocab))]
     return sorted(probabilities, key=lambda row: (-row[1], row[0]))[:limit]

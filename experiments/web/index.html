@@ -1,0 +1,87 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191b31">
+  <title>Kannada NLP Lab</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Kannada NLP Lab home">
+        <span class="brand-mark kn" lang="kn" aria-hidden="true">ಕ</span>
+        <span><strong>Kannada NLP</strong><small>Experiential learning</small></span>
+      </a>
+      <nav class="tools" aria-label="Demo tools">
+        <h2>Demo tools</h2>
+        <button type="button" data-tool="classify" aria-pressed="true"><span class="nav-icon icon-classify" aria-hidden="true"></span>News classification</button>
+        <button type="button" data-tool="neighbors" aria-pressed="false"><span class="nav-icon icon-neighbors" aria-hidden="true"></span>Word neighbors</button>
+        <button type="button" data-tool="next" aria-pressed="false"><span class="nav-icon icon-next" aria-hidden="true"></span>Next-word prediction</button>
+        <button type="button" data-tool="generate" aria-pressed="false"><span class="nav-icon icon-generate" aria-hidden="true"></span>Text generation</button>
+        <button type="button" data-tool="ner" aria-pressed="false"><span class="nav-icon icon-ner" aria-hidden="true"></span>Named entities</button>
+      </nav>
+      <div class="corpus">
+        <h2>Phase 1 corpus</h2>
+        <dl>
+          <div><dt>Kannada tokens</dt><dd id="corpus-tokens">772,045</dd></div>
+          <div><dt>Sentences</dt><dd id="corpus-sentences">66,008</dd></div>
+        </dl>
+        <p>Kannada Wikipedia</p>
+      </div>
+    </aside>
+
+    <div class="page">
+      <header class="topbar">
+        <span>Project demo</span>
+        <div class="status" id="connection" role="status"><span class="status-dot"></span><span id="connection-label">Connecting</span></div>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <h1 id="page-title">Kannada NLP Lab</h1>
+            <p>Explore Kannada word relationships, classify news, and generate text with the models trained for this project.</p>
+          </div>
+          <div class="hero-type" aria-hidden="true"><span class="kn" lang="kn">ಕನ್ನಡ</span></div>
+        </section>
+        <section class="workspace" aria-labelledby="tool-title">
+          <div class="workspace-heading">
+            <div>
+              <h2 id="tool-title">News classification</h2>
+              <p id="tool-description">Identify whether a Kannada news excerpt is about entertainment, lifestyle, or sports.</p>
+            </div>
+            <span class="model-tag" id="tool-model">TF-IDF + linear SVM</span>
+          </div>
+
+          <div class="panels">
+            <form class="card input-card" id="demo-form">
+              <div class="card-heading"><h3>Input</h3><span class="language-tag">Kannada</span></div>
+              <label for="prompt" id="prompt-label">News excerpt</label>
+              <textarea id="prompt" name="text" class="kn" lang="kn" maxlength="2000" rows="3" required></textarea>
+              <div class="input-options">
+                <label id="choice-wrap" hidden><span id="choice-label">Model</span><select id="choice"></select></label>
+                <span id="prompt-count" class="count"></span>
+              </div>
+              <div class="examples"><span>Try an example</span><div id="examples" class="chips"></div></div>
+              <div class="form-actions">
+                <button class="run" type="submit" id="run">Classify text</button>
+                <span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+              </div>
+            </form>
+            <section class="card result-card" aria-labelledby="result-title">
+              <div class="card-heading"><h3 id="result-title">Result</h3><span id="result-status" class="result-status"></span></div>
+              <div id="result" class="result-body" aria-live="polite" aria-busy="false">
+                <p class="message">Preparing the first example…</p>
+              </div>
+              <div class="result-meta" id="result-meta" hidden></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
