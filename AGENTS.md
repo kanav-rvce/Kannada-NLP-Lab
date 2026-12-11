@@ -4,6 +4,8 @@
 
 `AGENTS.md` holds contributor instructions. `phase1.md` records the assignment and links to the completed analysis. The `analysis/` directory contains the Python scripts, source records, corpus, tables, and graphs. See [the report](analysis/report.md) for the offline analysis command and dependencies. Put first-phase project notes in `phase1.md` and update this guide when contributors have a new workflow to follow. If you introduce source code, tests, or assets, document their locations here so the next contributor can find them.
 
+The root `README.md` is the public project overview, and its screenshots are in `docs/screenshots/`.
+
 ## Experiments for Phases 2–5
 
 The experiments folder contains the embedding, language modelling, neural network, and application code. The [experiment guide](experiments/README.md) links each report and gives training and demo commands. Generated metrics are stored in the output directory alongside the local model checkpoints.
